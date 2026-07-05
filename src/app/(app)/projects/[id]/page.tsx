@@ -10,6 +10,14 @@ import {
   type ProjectStatus,
 } from "@/lib/work";
 
+const statusStyles: Record<ProjectStatus, string> = {
+  waiting: "bg-white/10 text-muted",
+  active: "bg-mint/15 text-mint",
+  delayed: "bg-alert/15 text-alert",
+  done: "bg-ok/15 text-ok",
+  hold: "bg-warn/15 text-warn",
+};
+
 export default async function ProjectDetailPage({
   params,
   searchParams,
@@ -45,7 +53,9 @@ export default async function ProjectDetailPage({
       <div className="rounded-xl border border-line bg-panel p-6">
         <div className="mb-4 flex items-start justify-between gap-4">
           <h1 className="text-lg font-bold">{p.name}</h1>
-          <span className="whitespace-nowrap rounded-full bg-mint/15 px-2 py-0.5 text-[11px] font-semibold text-mint">
+          <span
+            className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusStyles[p.status as ProjectStatus]}`}
+          >
             {PROJECT_STATUS_LABELS[p.status as ProjectStatus]}
           </span>
         </div>
