@@ -18,6 +18,18 @@ const nf = new Intl.NumberFormat("ko-KR");
 
 export default function KpiSection({ kpis, corp }: { kpis: Kpi[]; corp: string }) {
   const latest = [...kpis].map((k) => k.period).sort().at(-1);
+
+  if (kpis.length === 0) {
+    return (
+      <section>
+        <h2 className="mb-3 text-[13px] font-semibold tracking-wide text-muted">핵심 지표</h2>
+        <div className="rounded-xl border border-line bg-panel p-6 text-sm text-dim">
+          KPI 수치가 아직 없습니다 — 월별 실적 입력 후 표시됩니다.
+        </div>
+      </section>
+    );
+  }
+
   const rows = kpis.filter((k) => k.period === latest);
   const scoped = corp === "ALL" ? rows : rows.filter((k) => k.corporation_code === corp);
 

@@ -5,7 +5,7 @@ import KpiSection, { type Kpi } from "@/components/dashboard/KpiSection";
 import RiskList, { type Risk } from "@/components/dashboard/RiskList";
 import SideWidgets, {
   type PendingApproval,
-  type TaskItem,
+  type WorkItemLite,
 } from "@/components/dashboard/SideWidgets";
 
 export default async function DashboardPage({
@@ -18,27 +18,41 @@ export default async function DashboardPage({
   const supabase = await createClient();
 
   let riskQ = supabase.from("risks").select("*").eq("status", "open");
-  let taskQ = supabase.from("tasks").select("*").eq("done", false).order("due_date");
   let pendQ = supabase
     .from("approvals")
     .select("id,title,business_unit_code", { count: "exact" })
     .eq("status", "pending")
     .order("created_at", { ascending: false })
     .limit(5);
+  let reviewQ = supabase
+    .from("work_items")
+    .select("id,title,business_unit_code,status,due_date", { count: "exact" })
+    .in("status", ["review_pending", "report_pending"])
+    .order("created_at", { ascending: false })
+    .limit(5);
+  let dueQ = supabase
+    .from("work_items")
+    .select("id,title,business_unit_code,status,due_date")
+    .not("status", "eq", "closed")
+    .not("due_date", "is", null)
+    .order("due_date", { ascending: true })
+    .limit(5);
   if (corp !== "ALL") {
     riskQ = riskQ.in("business_unit_code", units);
-    taskQ = taskQ.in("business_unit_code", units);
     pendQ = pendQ.in("business_unit_code", units);
+    reviewQ = reviewQ.in("business_unit_code", units);
+    dueQ = dueQ.in("business_unit_code", units);
   }
 
-  const [kpiRes, riskRes, taskRes, pendRes] = await Promise.all([
+  const [kpiRes, riskRes, pendRes, reviewRes, dueRes] = await Promise.all([
     supabase.from("kpi_snapshots").select("*"),
     riskQ,
-    taskQ,
     pendQ,
+    reviewQ,
+    dueQ,
   ]);
 
-  if (kpiRes.error || riskRes.error || taskRes.error || pendRes.error) {
+  if (kpiRes.error || riskRes.error || pendRes.error || reviewRes.error || dueRes.error) {
     return (
       <ErrorNotice message="대시보드 데이터를 불러오지 못했습니다 — 연결을 확인해 주세요." />
     );
@@ -65,7 +79,9 @@ export default async function DashboardPage({
         <SideWidgets
           pending={(pendRes.data ?? []) as PendingApproval[]}
           pendingCount={pendRes.count ?? 0}
-          tasks={(taskRes.data ?? []) as TaskItem[]}
+          reviewItems={(reviewRes.data ?? []) as WorkItemLite[]}
+          reviewCount={reviewRes.count ?? 0}
+          dueSoon={(dueRes.data ?? []) as WorkItemLite[]}
           corp={corp}
         />
       </div>
