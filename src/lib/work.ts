@@ -33,3 +33,9 @@ export const PRIORITY_LABELS: Record<string, string> = {
   P3: "보통",
   P4: "낮음",
 };
+
+export const PLAN_VALUE_LABELS: Record<string, string> = {
+  high: "높음",
+  mid: "중간",
+  low: "낮음",
+};

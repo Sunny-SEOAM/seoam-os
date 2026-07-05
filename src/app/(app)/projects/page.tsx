@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { CORPORATIONS } from "@/lib/corp";
 import {
@@ -78,7 +79,9 @@ export default async function ProjectsPage({
                     </span>
                   </td>
                   <td className="max-w-md px-4 py-2.5">
-                    <div className="font-medium">{p.name}</div>
+                    <Link href={`/projects/${p.id}?corp=${corp}`} className="font-medium hover:text-mint">
+                      {p.name}
+                    </Link>
                     {p.note && (
                       <div className="mt-0.5 line-clamp-2 text-xs text-dim">{p.note}</div>
                     )}

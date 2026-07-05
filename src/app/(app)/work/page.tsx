@@ -74,7 +74,9 @@ export default async function WorkPage({
                     <WorkStatusBadge status={w.status as WorkStatus} />
                   </td>
                   <td className="max-w-md px-4 py-2.5">
-                    <div>{w.title}</div>
+                    <Link href={`/work/${w.id}?corp=${corp}`} className="hover:text-mint">
+                      {w.title}
+                    </Link>
                     {w.detail && (
                       <div className="mt-0.5 line-clamp-2 text-xs text-dim">{w.detail}</div>
                     )}
