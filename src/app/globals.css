@@ -11,6 +11,7 @@
   --color-mint: #3fd8c2;
   --color-alert: #e5606b;
   --color-ok: #55c07f;
+  --color-warn: #e8b04b;
   --font-sans: var(--font-plex-sans), sans-serif;
   --font-mono: var(--font-plex-mono), monospace;
 }

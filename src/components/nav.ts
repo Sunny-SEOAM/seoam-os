@@ -13,11 +13,12 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "경영 대시보드", href: "/", implemented: true },
       { label: "결재함", href: "/approvals", implemented: true },
+      { label: "업무관리", href: "/work", implemented: true },
     ],
   },
   {
     label: "경영",
-    items: [soon("경영관리·전략"), soon("거버넌스·법무"), soon("보고·리포팅")],
+    items: [{ label: "프로젝트", href: "/projects", implemented: true }, soon("거버넌스·법무"), soon("보고·리포팅")],
   },
   {
     label: "사업운영",
