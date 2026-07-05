@@ -21,3 +21,20 @@
 ::-webkit-scrollbar-track { background: transparent; }
 
 @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* 노션 본문 렌더링 */
+.notion-content h1, .notion-content h2, .notion-content h3 { font-weight: 700; margin: 1.1em 0 0.4em; font-size: 1rem; color: var(--color-fg); }
+.notion-content h4, .notion-content h5 { font-weight: 600; margin: 1em 0 0.35em; font-size: 0.9rem; color: var(--color-mint); }
+.notion-content p { margin: 0.45em 0; }
+.notion-content ul, .notion-content ol { margin: 0.45em 0 0.45em 1.25em; display: block; }
+.notion-content ul { list-style: disc; }
+.notion-content ol { list-style: decimal; }
+.notion-content li { margin: 0.2em 0; }
+.notion-content blockquote { border-left: 2px solid var(--color-mint); padding-left: 0.85em; color: var(--color-muted); margin: 0.6em 0; }
+.notion-content hr { border-color: rgb(255 255 255 / 0.07); margin: 1em 0; }
+.notion-content table { border-collapse: collapse; margin: 0.6em 0; font-size: 0.85rem; display: block; overflow-x: auto; }
+.notion-content th, .notion-content td { border: 1px solid rgb(255 255 255 / 0.1); padding: 0.35em 0.6em; }
+.notion-content th { background: var(--color-panel2); }
+.notion-content a { color: var(--color-mint); text-decoration: underline; }
+.notion-content code { background: var(--color-panel2); padding: 0.1em 0.35em; border-radius: 4px; font-family: var(--font-mono); font-size: 0.85em; }
+.notion-content em { color: var(--color-dim); }

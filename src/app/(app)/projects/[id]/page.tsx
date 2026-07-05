@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ErrorNotice from "@/components/ErrorNotice";
+import NotionContent from "@/components/NotionContent";
 import { CORPORATIONS } from "@/lib/corp";
 import {
   PROJECT_STATUS_LABELS,
@@ -93,6 +94,13 @@ export default async function ProjectDetailPage({
           </div>
         )}
       </div>
+
+      {p.content && (
+        <div className="rounded-xl border border-line bg-panel p-6">
+          <h2 className="mb-3 text-[13px] font-semibold tracking-wide text-muted">노션 본문</h2>
+          <NotionContent markdown={p.content} />
+        </div>
+      )}
 
       {p.notion_url && (
         <a

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import UnitTag from "@/components/UnitTag";
 import ErrorNotice from "@/components/ErrorNotice";
 import WorkStatusBadge from "@/components/WorkStatusBadge";
+import NotionContent from "@/components/NotionContent";
 import type { WorkStatus } from "@/lib/work";
 
 export default async function WorkDetailPage({
@@ -82,6 +83,13 @@ export default async function WorkDetailPage({
           </div>
         )}
       </div>
+
+      {w.content && (
+        <div className="rounded-xl border border-line bg-panel p-6">
+          <h2 className="mb-3 text-[13px] font-semibold tracking-wide text-muted">노션 본문</h2>
+          <NotionContent markdown={w.content} />
+        </div>
+      )}
 
       {w.notion_url && (
         <a
