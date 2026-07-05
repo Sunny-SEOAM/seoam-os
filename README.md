@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SEOAM OS
 
-## Getting Started
+SEOAM 3개 법인(한국·일본·중국) 통합 관제탑 — 경영 대시보드 · 결재함 MVP.
 
-First, run the development server:
+## 실행 방법
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. `npm install`
+2. `.env.local`에 Supabase URL·anon key 설정 (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+3. `npm run dev` → http://localhost:3000
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## DB 초기화
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Supabase SQL Editor에서 `supabase/schema.sql` → `supabase/seed.sql` 순서로 실행.
+(seed의 이메일을 본인 계정으로 교체)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 명령어
 
-## Learn More
+- `npm run dev` — 개발 서버
+- `npm test` — 단위 테스트 (결재 규칙·법인 필터)
+- `npm run build` — 프로덕션 빌드
+- `node scripts/check-db.mjs` — DB 연결 확인
 
-To learn more about Next.js, take a look at the following resources:
+## 문서
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- 설계: `docs/superpowers/specs/2026-07-05-seoam-os-mvp-design.md`
+- 구현 계획: `docs/superpowers/plans/2026-07-05-seoam-os-mvp.md`
