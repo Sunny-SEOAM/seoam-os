@@ -12,9 +12,9 @@ insert into business_units (code, name, corporation_code) values
   ('SSCM', 'SUZUKI SEIKI 중국MD', 'CN'),
   ('STCF', 'SUZUTOYO 중국FA', 'CN');
 
--- 대표이사 프로필 (★ 이메일 교체)
+-- 대표이사 프로필 (이 시드는 실제 운영 DB에 이미 적용됨 — 재실행 시 아래 이메일을 실제 관리자 계정으로 교체할 것)
 insert into profiles (id, name, role)
-select id, '대표이사', 'ceo' from auth.users where email = 'ycaprio@gmail.com'
+select id, '대표이사', 'ceo' from auth.users where email = 'ceo@example.com'
 on conflict (id) do nothing;
 
 -- KPI (백만원, 2026-04 ~ 2026-06)

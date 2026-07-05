@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { NAV_GROUPS } from "./nav";
 
 export default function Sidebar({ pendingCount }: { pendingCount: number }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const corp = searchParams.get("corp") ?? "ALL";
 
   return (
     <aside className="flex h-screen w-[232px] flex-none flex-col overflow-y-auto border-r border-line bg-panel">
@@ -29,10 +31,11 @@ export default function Sidebar({ pendingCount }: { pendingCount: number }) {
             </div>
             {g.items.map((it) => {
               const active = it.implemented && pathname === it.href.split("?")[0];
+              const href = it.implemented ? `${it.href}?corp=${corp}` : it.href;
               return (
                 <Link
                   key={it.label}
-                  href={it.href}
+                  href={href}
                   className={`flex items-center justify-between px-4 py-1.5 text-[13px] hover:bg-white/5 ${
                     active ? "text-mint" : it.implemented ? "text-fg" : "text-muted"
                   }`}

@@ -9,10 +9,13 @@ import DecisionForm from "./DecisionForm";
 
 export default async function ApprovalDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ corp?: string }>;
 }) {
   const { id } = await params;
+  const { corp } = await searchParams;
   const supabase = await createClient();
   const { data: a, error } = await supabase
     .from("approvals")
@@ -71,7 +74,7 @@ export default async function ApprovalDetailPage({
       </div>
 
       {a.status === "pending" ? (
-        <DecisionForm approvalId={a.id} />
+        <DecisionForm approvalId={a.id} corp={corp ?? "ALL"} />
       ) : (
         <div className="rounded-xl border border-line bg-panel p-5 text-sm">
           <div className="mb-1 text-xs text-dim">처리 결과</div>

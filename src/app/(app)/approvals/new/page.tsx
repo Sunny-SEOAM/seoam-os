@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { BUSINESS_UNITS } from "@/lib/corp";
 import { APPROVAL_TYPES } from "@/lib/approvals";
 import { createApproval } from "../actions";
@@ -11,11 +12,13 @@ const inputCls =
 
 export default function NewApprovalPage() {
   const [state, formAction, pending] = useActionState(createApproval, null);
+  const corp = useSearchParams().get("corp") ?? "ALL";
 
   return (
     <div className="max-w-xl">
       <h1 className="mb-5 text-lg font-bold">결재 상신</h1>
       <form action={formAction} className="space-y-4 rounded-xl border border-line bg-panel p-6">
+        <input type="hidden" name="corp" value={corp} />
         <div>
           <label className="mb-1 block text-xs text-muted">제목 *</label>
           <input name="title" required className={inputCls} />
@@ -60,7 +63,7 @@ export default function NewApprovalPage() {
             {pending ? "상신 중…" : "상신"}
           </button>
           <Link
-            href="/approvals"
+            href={`/approvals?corp=${corp}`}
             className="rounded-md border border-line px-5 py-2 text-sm text-muted hover:text-fg"
           >
             취소

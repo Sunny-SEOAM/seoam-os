@@ -4,7 +4,13 @@ import { useState, useTransition } from "react";
 import { decideApproval } from "../actions";
 import type { Decision } from "@/lib/approvals";
 
-export default function DecisionForm({ approvalId }: { approvalId: string }) {
+export default function DecisionForm({
+  approvalId,
+  corp,
+}: {
+  approvalId: string;
+  corp: string;
+}) {
   const [comment, setComment] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -16,7 +22,7 @@ export default function DecisionForm({ approvalId }: { approvalId: string }) {
     }
     setError(null);
     startTransition(async () => {
-      const result = await decideApproval(approvalId, decision, comment);
+      const result = await decideApproval(approvalId, decision, comment, corp);
       if (result?.error) setError(result.error);
     });
   }

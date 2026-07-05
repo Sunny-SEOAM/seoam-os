@@ -43,14 +43,16 @@ export async function createApproval(
   });
   if (error) return { error: "저장에 실패했습니다 — 연결을 확인해 주세요." };
 
+  const corp = String(formData.get("corp") ?? "ALL");
   revalidatePath("/", "layout");
-  redirect("/approvals?tab=mine");
+  redirect(`/approvals?tab=mine&corp=${corp}`);
 }
 
 export async function decideApproval(
   id: string,
   decision: Decision,
-  comment: string
+  comment: string,
+  corp: string = "ALL"
 ): Promise<{ error: string } | undefined> {
   const supabase = await createClient();
   const {
@@ -58,11 +60,14 @@ export async function decideApproval(
   } = await supabase.auth.getUser();
   if (!user) return { error: "로그인이 필요합니다." };
 
-  const { data: current } = await supabase
+  const { data: current, error: fetchError } = await supabase
     .from("approvals")
     .select("status")
     .eq("id", id)
     .single();
+  if (fetchError && fetchError.code !== "PGRST116") {
+    return { error: "처리에 실패했습니다 — 연결을 확인해 주세요." };
+  }
   if (!current) return { error: "결재 건을 찾을 수 없습니다." };
 
   const check = validateDecision(current.status as ApprovalStatus, decision, comment);
@@ -84,5 +89,5 @@ export async function decideApproval(
   if (!updated || updated.length === 0) return { error: "이미 처리된 결재입니다." };
 
   revalidatePath("/", "layout");
-  redirect("/approvals?tab=done");
+  redirect(`/approvals?tab=done&corp=${corp}`);
 }
