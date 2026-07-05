@@ -52,6 +52,8 @@ const projRows = projects.map((p) => {
 });
 
 const sql = `-- 자동 생성: node scripts/generate-migration-data.mjs (노션 이관 데이터, 재실행 시 덮어씀)
+-- ⚠️ 일회성 데이터 이관 — 이미 적용됨 (2026-07-05). 재실행 시 전체 행이 중복됨. 재실행 금지.
+begin;
 insert into work_items (title, detail, tag, business_unit_code, related_units, assigned_to, status, progress_owner, requested_at, due_date, notion_url, created_at) values
 ${workRows.join(",\n")};
 
@@ -62,6 +64,7 @@ insert into risks (title, level, business_unit_code, status, note) values
   ('난사덴소 프로젝트 원가 검증 지연', 'high', 'SSCF', 'open', '200만 위안 규모. 요청 자료(5개 카테고리) 회신 지연 중'),
   ('량한펑 노동계약 분쟁', 'high', 'SSCF', 'open', '협상적 합의해지 방향. 서면 업무지시·증거보전 원칙 유지'),
   ('불산법인 실적 부진 — 경영정상화 필요', 'high', 'SSCF', 'open', '매출·수주·원가절감·손익개선 계획 진행 중');
+commit;
 `;
 writeFileSync("supabase/migration-002-data.sql", sql);
 console.log(`OK: work_items ${workRows.length}, projects ${projRows.length}, risks 3`);

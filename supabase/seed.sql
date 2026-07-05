@@ -1,3 +1,5 @@
+-- 주의: 초기 시드(이미 적용됨). 새 DB 구축 시 실행 순서: schema.sql → seed.sql → migration-002-schema.sql → migration-002-data.sql
+-- 이 파일의 tasks 인서트는 migration-002에서 tasks 테이블이 제거되어 새 DB에서만 유효함.
 -- 법인
 insert into corporations (code, name_ko, name_en, sort_order) values
   ('KR', '한국법인', 'SEOAM KOREA', 1),
