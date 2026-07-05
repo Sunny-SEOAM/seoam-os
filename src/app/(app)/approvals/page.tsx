@@ -29,7 +29,8 @@ export default async function ApprovalsPage({
     .order("created_at", { ascending: false });
 
   if (tab === "pending") query = query.eq("status", "pending");
-  if (tab === "mine" && user) query = query.eq("requester_id", user.id);
+  if (tab === "mine")
+    query = query.eq("requester_id", user?.id ?? "00000000-0000-0000-0000-000000000000");
   if (tab === "done") query = query.in("status", ["approved", "rejected"]);
   if (corp !== "ALL")
     query = query.in("business_unit_code", [...unitCodesForCorp(corp), "전사"]);
