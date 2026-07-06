@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;padding:0;background:#0b0e14;color:#e6e9f0}
+*{box-sizing:border-box}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#252c3b;border-radius:6px;border:2px solid #0b0e14}
+::-webkit-scrollbar-track{background:transparent}
+@keyframes seoamPulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes fadeA{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fadeB{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes dashA{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
+@keyframes dashB{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div data-screen-label="SEOAM OS" style="display:flex;height:100vh;overflow:hidden;font-family:'IBM Plex Sans KR',sans-serif;font-size:14px;line-height:1.5;background:#0b0e14;color:#e6e9f0">
+
+  <!-- ───────── 사이드바 ───────── -->
+  <aside style="width:232px;flex:none;height:100vh;overflow-y:auto;background:#0d111a;border-right:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column">
+    <div style="padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,0.06)">
+      <div style="display:flex;align-items:center;gap:9px">
+        <div style="width:26px;height:26px;flex:none;border-radius:6px;background:#1a2332;border:1px solid rgba(63,216,194,0.45);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:#3fd8c2">S</div>
+        <div>
+          <div style="font-weight:700;font-size:14px;letter-spacing:0.04em">SEOAM OS</div>
+          <div style="font-size:10.5px;color:#8b93a7;letter-spacing:0.02em">본사 통합 관제탑 · v0.2</div>
+        </div>
+      </div>
+    </div>
+    <div style="flex:1;padding:6px 0 12px">
+      <sc-for list="{{ navGroups }}" as="g" hint-placeholder-count="6">
+        <div style="{{ g.style }}">
+          <div style="padding:12px 18px 4px;font-size:10.5px;font-weight:600;letter-spacing:0.1em;color:#5c6478">{{ g.label }}</div>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <div onClick="{{ it.onClick }}" style="{{ it.style }}" style-hover="background:rgba(255,255,255,0.05)">
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ it.label }}</span>
+              <sc-if value="{{ it.badge }}" hint-placeholder-val="{{ false }}">
+                <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:9px;background:rgba(229,96,107,0.18);color:#e5606b">{{ it.badge }}</span>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+    <div style="padding:12px 18px;border-top:1px solid rgba(255,255,255,0.06);font-size:11px;color:#5c6478">
+      <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#55c07f;margin-right:7px;animation:seoamPulse 2.4s infinite"></span>3개 법인 데이터 동기화 정상
+    </div>
+  </aside>
+
+  <!-- ───────── 메인 ───────── -->
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column;height:100vh">
+
+    <!-- 상단바: 법인 스위처 -->
+    <header style="flex:none;display:flex;align-items:center;gap:16px;padding:0 24px;height:56px;background:#0d111a;border-bottom:1px solid rgba(255,255,255,0.07)">
+      <div style="display:flex;align-items:center;gap:4px;background:#11151f;border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:3px">
+        <sc-for list="{{ corpTabs }}" as="t" hint-placeholder-count="4">
+          <button onClick="{{ t.onClick }}" style="{{ t.style }}" style-hover="color:#e6e9f0">{{ t.label }}</button>
+        </sc-for>
+      </div>
+      <div style="flex:1"></div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8b93a7">2026-07-05 (일) · <span style="color:#3fd8c2">{{ clock }}</span> KST</div>
+      <div style="display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;background:#11151f;border:1px solid rgba(255,255,255,0.07);border-radius:20px">
+        <div style="width:26px;height:26px;border-radius:50%;background:#1f2a3d;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#3fd8c2">대</div>
+        <span style="font-size:12.5px;font-weight:500">대표이사</span>
+      </div>
+    </header>
+
+    <!-- 콘텐츠 -->
+    <div style="flex:1;overflow-y:auto;padding:22px 26px 40px">
+
+      <!-- ═══ 경영 대시보드 ═══ -->
+      <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+        <div data-screen-label="경영 대시보드" style="{{ dashAnim }}">
+          <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap">
+            <h1 style="margin:0;font-size:20px;font-weight:700">{{ viewTitle }} · 경영 대시보드</h1>
+            <span style="font-size:12px;color:#8b93a7">{{ viewSub }}</span>
+            <div style="flex:1"></div>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#5c6478">최근 동기화 09:12 · 재무 6월 마감 반영</span>
+          </div>
+
+          <!-- KPI 스트립 -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px">
+            <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+              <div style="background:#11151f;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:14px 16px 12px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease" style-hover="transform:translateY(-2px);border-color:rgba(63,216,194,0.35);box-shadow:0 6px 20px rgba(0,0,0,0.35)">
+                <div style="font-size:12px;color:#8b93a7;margin-bottom:6px">{{ k.label }}</div>
+                <div style="display:flex;align-items:baseline;gap:5px">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;letter-spacing:-0.01em">{{ k.value }}</span>
+                  <span style="font-size:12px;color:#8b93a7">{{ k.unit }}</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px">
+                  <span style="{{ k.deltaStyle }}">{{ k.delta }}</span>
+                  <svg width="72" height="22" viewBox="0 0 72 22" style="overflow:visible;flex:none">
+                    <polyline points="{{ k.spark }}" style="{{ k.sparkStyle }}"></polyline>
+                  </svg>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px;align-items:start">
+            <!-- ── 좌측 컬럼 ── -->
+            <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+
+              <!-- 법인별 비교 (전사 관점) -->
+              <sc-if value="{{ showCompare }}" hint-placeholder-val="{{ true }}">
+                <div style="background:#11151f;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px 18px">
+                  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px">
+                    <h2 style="margin:0;font-size:14px;font-weight:600">법인별 비교</h2>
+                    <span style="font-size:11px;color:#5c6478">YTD · ₩ 환산 기준 · 행 클릭 시 법인 관점 전환</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:150px minmax(80px,1fr) 70px 70px 54px 50px;gap:8px;padding:0 4px 7px;font-size:11px;color:#5c6478;border-bottom:1px solid rgba(255,255,255,0.06)">
+                    <span>법인</span><span>매출 (YTD)</span><span style="text-align:right">영업이익률</span><span style="text-align:right">가동률</span><span style="text-align:right">인원</span><span style="text-align:right">리스크</span>
+                  </div>
+                  <sc-for list="{{ compareRows }}" as="r" hint-placeholder-count="3">
+                    <div onClick="{{ r.onClick }}" style="display:grid;grid-template-columns:150px minmax(80px,1fr) 70px 70px 54px 50px;gap:8px;align-items:center;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer;border-radius:6px" style-hover="background:rgba(255,255,255,0.04)">
+                      <div style="min-width:0">
+                        <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</div>
+                        <div style="font-size:10.5px;color:#5c6478">{{ r.region }}</div>
+                      </div>
+                      <div style="min-width:0">
+                        <div style="height:8px;border-radius:4px;background:rgba(255,255,255,0.06);overflow:hidden;margin-bottom:4px">
+                          <div style="{{ r.barStyle }}"></div>
+                        </div>
+                        <div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#8b93a7">{{ r.rev }}</div>
+                      </div>
+                      <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px">{{ r.opm }}</div>
+                      <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px">{{ r.util }}</div>
+                      <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#8b93a7">{{ r.hc }}</div>
+                      <div style="text-align:right"><span style="{{ r.riskStyle }}">{{ r.risk }}</span></div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <!-- 법인 요약 (법인 관점) -->
+              <sc-if value="{{ showMeta }}" hint-placeholder-val="{{ false }}">
+                <div style="background:#11151f;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px 18px">
+                  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px">
+                    <h2 style="margin:0;font-size:14px;font-weight:600">법인 개요 · 보고라인</h2>
+                    <span style="{{ metaReportStyle }}">{{ metaReport }}</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">
+                    <sc-for list="{{ metaFields }}" as="f" hint-placeholder-count="6">
+                      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:10px 12px">
+                        <div style="font-size:10.5px;color:#5c6478;margin-bottom:3px">{{ f.k }}</div>
+                        <div style="font-size:13px;font-weight:600;font-family:'IBM Plex Mono',monospace">{{ f.v }}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+
+              <!-- 월별 매출 추이 -->
+              <div style="background:#11151f;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px 18px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px">
+                  <h2 style="margin:0;font-size:14px;font-weight:600">월별 매출 추이</h2>
+                  <span style="font-size:11px;color:#5c6478">{{ monthlyUnit }} · 7월은 진행 중</span>
+                </div>
+                <div style="display:flex;align-items:flex-end;gap:10px;height:150px;padding:0 2px">
+                  <sc-for list="{{ months }}" as="m" hint-placeholder-count="7">
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%">
+                      <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#8b93a7">{{ m.valText }}</span>
+                      <div style="{{ m.barStyle }}"></div>
+                      <span style="font-size:11px;color:#5c6478">{{ m.label }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="margin-top:10px;font-size:11px;color:#5c6478">월 목표 <span style="font-family:'IBM Plex Mono',monospace;color:#8b93a7">{{ monthlyTarget }}</span> · 목표 달성 월은 청록으로 표시</div>
+              </div>
+
+              <!-- 결재 대기 -->
+              <div style="background:#11151f;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px 18px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px">
+                  <h2 style="margin:0;font-size:14px;font-weight:600">결재 대기 <span style="font-family:'IBM Plex Mono',monospace;color:#e5606b">{{ pendingCount }}</span></h2>
+                  <span onClick="{{ goInbox }}" style="font-size:11.5px;color:#3fd8c2;cursor:pointer" style-hover="text-decoration:underline">결재함 전체 보기 →</span>
+                </div>
+                <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ true }}">
+                  <sc-for list="{{ pendings }}" as="a" hint-placeholder-count="4">
+                    <div style="{{ a.rowStyle }}">
+                      <span style="{{ a.typeStyle }}">{{ a.type }}</span>
+                      <span style="flex:none;font-size:10.5px;padding:2px 7px;border-radius:4px;background:rgba(255,255,255,0.06);color:#8b93a7">{{ a.corp }}</span>
+                      <div style="flex:1;min-width:0">
+                        <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.title }}<sc-if value="{{ a.urgent }}" hint-placeholder-val="{{ false }}"><span style="margin-left:7px;font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:rgba(229,96,107,0.18);color:#e5606b">긴급</span></sc-if></div>
+                        <div style="font-size:11px;color:#5c6478">{{ a.req }} · {{ a.date }}</div>
+                      </div>
+                      <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#c9cfdc">{{ a.amount }}</span>
+                      <button onClick="{{ a.approve }}" style="flex:none;font-family:inherit;font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:6px;border:1px solid rgba(63,216,194,0.4);background:rgba(63,216,194,0.1);color:#3fd8c2;cursor:pointer;transition:transform .1s" style-hover="background:rgba(63,216,194,0.22)" style-active="transform:scale(0.93)">승인</button>
+                      <button onClick="{{ a.reject }}" style="flex:none;font-family:inherit;font-size:11.5px;padding:5px 12px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:transparent;color:#8b93a7;cursor:pointer;transition:transform .1s" style-hover="border-color:rgba(229,96,107,0.5);color:#e5606b" style-active="transform:scale(0.93)">반려</button>
+                    </div>
+                  </sc-for>
+                </sc-if>
+                <sc-if value="{{ noPending }}" hint-placeholder-val="{{ false }}">
+                  <div style="padding:22px 0;text-align:center;font-size:12.5px;color:#5c6478">이 관점의 대기 결재가 없습니다. ✓ 모두 처리됨</div>
+                </sc-if>
+              </div>
+            </div>
+
+            <!-- ── 우측 컬럼 ── -->
+            <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+
+              <!-- 리스크 모니터 -->
+              <div style="background:#11151f;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px 18px">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+                  <span style="width:8px;height:8px;border-radius:50%;background:#e5606b;animation:seoamPulse 1.8s infinite"></span>
+                  <h2 style="margin:0;font-size:14px;font-weight:600">리스크 모니터</h2>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#5c6478">{{ riskCount }}건</span>
+                </div>
+                <sc-for list="{{ risks }}" as="r" hint-placeholder-count="4">
+                  <div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+                    <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px">
+                      <span style="{{ r.sevStyle }}">{{ r.sev }}</span>
+                      <span style="font-size:10.5px;padding:1px 7px;border-radius:4px;background:rgba(255,255,255,0.06);color:#8b93a7">{{ r.corp }}</span>
+                      <span style="flex:1"></span>
+                      <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#5c6478">{{ r.age }}</span>
+                    </div>
+                    <div style="font-size:12.5px;line-height:1.45">{{ r.title }}</div>
+                    <div style="font-size:11px;color:#5c6478;margin-top:2px">담당 {{ r.owner }}</div>
+                  </div>
+                </sc-for>
+              </div>
+
+              <!-- 오늘 -->
+              <div style="background:#11151f;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px 18px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px">
+                  <h2 style="margin:0;font-size:14px;font-weight:600">오늘 · 알림</h2>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#5c6478">7월 5일 (일)</span>
+                </div>
+                <sc-for list="{{ today }}" as="e" hint-placeholder-count="5">
+                  <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+                    <span style="flex:none;width:44px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#3fd8c2;padding-top:1px">{{ e.time }}</span>
+                    <div style="flex:1;min-width:0">
+                      <div style="font-size:12.5px;line-height:1.45">{{ e.title }}</div>
+                      <div style="display:flex;gap:6px;margin-top:3px">
+                        <span style="{{ e.kindStyle }}">{{ e.kind }}</span>
+                        <sc-if value="{{ e.corp }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,0.06);color:#8b93a7">{{ e.corp }}</span></sc-if>
+                      </div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+
+              <!-- 정기보고 현황 -->
+              <div style="background:#11151f;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px 18px">
+                <h2 style="margin:0 0 10px;font-size:14px;font-weight:600">정기보고 제출 현황 <span style="font-size:11px;font-weight:400;color:#5c6478">· 6월 월차</span></h2>
+                <sc-for list="{{ reports }}" as="rp" hint-placeholder-count="3">
+                  <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+                    <span style="flex:1;font-size:12.5px">{{ rp.name }}</span>
+                    <span style="{{ rp.style }}">{{ rp.status }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ═══ 결재함 ═══ -->
+      <sc-if value="{{ isInbox }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="결재함">
+          <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:16px">
+            <h1 style="margin:0;font-size:20px;font-weight:700">결재함</h1>
+            <span style="font-size:12px;color:#8b93a7">전 법인 · 전 모듈의 승인 요청이 이곳으로 모입니다</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:14px">
+            <sc-for list="{{ inboxTabs }}" as="t" hint-placeholder-count="3">
+              <button onClick="{{ t.onClick }}" style="{{ t.style }}" style-hover="color:#e6e9f0">{{ t.label }}</button>
+            </sc-for>
+          </div>
+          <div style="background:#11151f;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:8px 18px">
+            <sc-for list="{{ inboxRows }}" as="a" hint-placeholder-count="5">
+              <div style="{{ a.rowStyle }}">
+                <span style="{{ a.typeStyle }}">{{ a.type }}</span>
+                <span style="flex:none;font-size:10.5px;padding:2px 7px;border-radius:4px;background:rgba(255,255,255,0.06);color:#8b93a7">{{ a.corp }}</span>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:13.5px;font-weight:500">{{ a.title }}<sc-if value="{{ a.urgent }}" hint-placeholder-val="{{ false }}"><span style="margin-left:7px;font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:rgba(229,96,107,0.18);color:#e5606b">긴급</span></sc-if></div>
+                  <div style="font-size:11.5px;color:#5c6478">{{ a.req }} · {{ a.date }}</div>
+                </div>
+                <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:13px;color:#c9cfdc">{{ a.amount }}</span>
+                <sc-if value="{{ a.actionable }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ a.approve }}" style="flex:none;font-family:inherit;font-size:12px;font-weight:600;padding:6px 14px;border-radius:6px;border:1px solid rgba(63,216,194,0.4);background:rgba(63,216,194,0.1);color:#3fd8c2;cursor:pointer;transition:transform .1s" style-hover="background:rgba(63,216,194,0.22)" style-active="transform:scale(0.93)">승인</button>
+                  <button onClick="{{ a.reject }}" style="flex:none;font-family:inherit;font-size:12px;padding:6px 14px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:transparent;color:#8b93a7;cursor:pointer;transition:transform .1s" style-hover="border-color:rgba(229,96,107,0.5);color:#e5606b" style-active="transform:scale(0.93)">반려</button>
+                </sc-if>
+                <sc-if value="{{ a.status }}" hint-placeholder-val="{{ false }}">
+                  <span style="{{ a.statusStyle }}">{{ a.status }}</span>
+                </sc-if>
+              </div>
+            </sc-for>
+            <sc-if value="{{ inboxEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:32px 0;text-align:center;font-size:13px;color:#5c6478">해당 항목이 없습니다</div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ═══ 모듈 플레이스홀더 ═══ -->
+      <sc-if value="{{ isPlaceholder }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="모듈">
+          <div style="font-size:11.5px;color:#5c6478;margin-bottom:6px">{{ phGroup }}</div>
+          <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:6px">
+            <h1 style="margin:0;font-size:20px;font-weight:700">{{ phTitle }}</h1>
+            <span style="font-size:11px;font-weight:600;padding:2px 9px;border-radius:5px;background:rgba(229,180,85,0.14);color:#e5b455;letter-spacing:0.04em">다음 설계 트랙</span>
+          </div>
+          <p style="margin:0 0 20px;font-size:13px;color:#8b93a7;max-width:560px">이 모듈은 IA(v0.1)에 자리만 확보된 상태입니다. 데이터는 한 벌로 유지되며, 상단 법인 스위처로 관점만 전환됩니다. 하위 메뉴 구성은 아래와 같습니다.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;max-width:980px">
+            <sc-for list="{{ phItems }}" as="s" hint-placeholder-count="4">
+              <div style="background:#11151f;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:16px;min-height:86px" style-hover="border-color:rgba(63,216,194,0.35)">
+                <div style="font-size:13.5px;font-weight:600;margin-bottom:5px">{{ s.name }}</div>
+                <div style="font-size:11.5px;color:#5c6478;line-height:1.5">{{ s.desc }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </main>
+
+  <!-- 토스트 -->
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;right:22px;bottom:22px;z-index:50;background:#161c29;border:1px solid rgba(63,216,194,0.4);border-radius:8px;padding:11px 16px;font-size:12.5px;box-shadow:0 8px 28px rgba(0,0,0,0.5);animation:toastIn .3s ease">{{ toast }}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;defaultCorp&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;all&quot;, &quot;kr&quot;, &quot;jp&quot;, &quot;cn&quot;], &quot;default&quot;: &quot;all&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;관점&quot; },
+  &quot;maskAmounts&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;표시 — 화면 공유 시 금액 가리기&quot; }
+}">
+class Component extends DCLogic {
+  state = { corp: null, page: 'dashboard', inboxTab: 'pending', decisions: {}, toast: null, now: null, removing: {}, flip: false };
+
+  componentDidMount() {
+    this._clk = setInterval(() => this.setState({ now: new Date() }), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this._clk); clearTimeout(this._tt); clearTimeout(this._rt);
+  }
+  switchCorp(id) {
+    this.setState(s => ({ corp: id, flip: !s.flip }));
+  }
+  rowSt(id, gap, pad) {
+    const rm = this.state.removing[id];
+    return { display: 'flex', alignItems: 'center', gap, padding: pad, borderBottom: '1px solid rgba(255,255,255,0.05)', transition: 'opacity .3s ease,transform .3s ease', opacity: rm ? 0 : 1, transform: rm ? 'translateX(16px)' : 'none' };
+  }
+
+  // ── 정적 데이터 ──────────────────────────────
+  corps() {
+    return {
+      all: { tab: '전사 통합', title: '전사 통합', sub: '한국법인 · 일본법인 · 중국법인 연결 기준',
+        kpis: [
+          { label: '연결 매출 (YTD)', value: '748.6', unit: '억원', delta: '+8.2% YoY', dir: 'up', sp: [98,104,118,112,121,127,131], money: true },
+          { label: '영업이익률', value: '11.4', unit: '%', delta: '+0.8pp', dir: 'up', sp: [10.2,10.5,11.1,10.8,11.2,11.4,11.4] },
+          { label: '수주잔고', value: '512', unit: '억원', delta: '+12.5% QoQ', dir: 'up', sp: [420,438,455,470,488,501,512], money: true },
+          { label: '평균 가동률', value: '82.4', unit: '%', delta: '-1.2pp', dir: 'down', sp: [84.1,83.6,83.9,83.2,82.8,82.6,82.4] },
+          { label: '대기 결재', value: 'P', unit: '건', delta: '긴급 U건', dir: 'warn', sp: [4,6,3,7,5,8,7] }
+        ],
+        monthly: { unit: '억원', target: 115, targetText: '115억', vals: [98,104,118,112,121,127,68], labels: ['1월','2월','3월','4월','5월','6월','7월'] },
+        meta: null },
+      kr: { tab: '한국법인', title: '한국법인', sub: 'SEOAM KOREA · 본사 · KRW 기준',
+        kpis: [
+          { label: '매출 (YTD)', value: '486.0', unit: '억원', delta: '+6.4% YoY', dir: 'up', sp: [62,66,74,71,78,82,85], money: true },
+          { label: '영업이익률', value: '12.8', unit: '%', delta: '+0.5pp', dir: 'up', sp: [12.0,12.2,12.5,12.3,12.6,12.8,12.8] },
+          { label: '수주잔고', value: '302', unit: '억원', delta: '+9.1% QoQ', dir: 'up', sp: [252,260,271,280,289,296,302], money: true },
+          { label: '가동률', value: '86.1', unit: '%', delta: '+0.4pp', dir: 'up', sp: [85.2,85.5,85.4,85.8,86.0,86.0,86.1] },
+          { label: '대기 결재', value: 'P', unit: '건', delta: '긴급 U건', dir: 'warn', sp: [2,3,1,4,2,3,3] }
+        ],
+        monthly: { unit: '억원', target: 75, targetText: '75억', vals: [62,66,74,71,78,82,44], labels: ['1월','2월','3월','4월','5월','6월','7월'] },
+        meta: { report: '6월 월차 · 승인 완료', reportOk: true, fields: [
+          { k: '법인장', v: '대표이사 직할' }, { k: '인원', v: '142명' }, { k: '통화', v: 'KRW' },
+          { k: '지분', v: '본사 100%' }, { k: '사업부', v: 'SEOAM 한국본사' }, { k: '보고라인', v: '주간+월차' } ] } },
+      jp: { tab: '일본법인', title: '일본법인', sub: 'SUZUKI SEIKI JAPAN · 일본MD (SSJM) · JPY 기준',
+        kpis: [
+          { label: '매출 (YTD)', value: '18.4', unit: '억엔', delta: '+3.1% YoY', dir: 'up', sp: [2.4,2.6,2.9,2.7,3.0,3.1,3.2], money: true },
+          { label: '영업이익률', value: '8.9', unit: '%', delta: '-0.6pp', dir: 'down', sp: [9.8,9.6,9.4,9.2,9.0,8.9,8.9] },
+          { label: '수주잔고', value: '11.2', unit: '억엔', delta: '+4.8% QoQ', dir: 'up', sp: [9.4,9.8,10.1,10.4,10.8,11.0,11.2], money: true },
+          { label: '가동률', value: '78.3', unit: '%', delta: '-2.4pp', dir: 'down', sp: [82.1,81.4,80.6,79.8,79.0,78.6,78.3] },
+          { label: '대기 결재', value: 'P', unit: '건', delta: '긴급 U건', dir: 'warn', sp: [1,2,1,3,2,2,2] }
+        ],
+        monthly: { unit: '억엔', target: 3.0, targetText: '3.0억엔', vals: [2.4,2.6,2.9,2.7,3.0,3.1,1.7], labels: ['1월','2월','3월','4월','5월','6월','7월'] },
+        meta: { report: '6월 월차 · 검토 중', reportOk: false, fields: [
+          { k: '법인장', v: '스즈키 마사오' }, { k: '인원', v: '58명' }, { k: '통화', v: 'JPY' },
+          { k: '지분', v: '본사 100%' }, { k: '사업부', v: '일본MD · SSJM' }, { k: '보고라인', v: '월차+분기' } ] } },
+      cn: { tab: '중국법인', title: '중국법인', sub: 'SUZUKI SEIKI CHINA · SUZUTOYO CHINA · CNY 기준',
+        kpis: [
+          { label: '매출 (YTD)', value: '9,040', unit: '만위안', delta: '+14.2% YoY', dir: 'up', sp: [1180,1260,1420,1350,1480,1520,1560], money: true },
+          { label: '영업이익률', value: '10.2', unit: '%', delta: '+1.1pp', dir: 'up', sp: [8.9,9.2,9.6,9.8,10.0,10.2,10.2] },
+          { label: '수주잔고', value: '5,120', unit: '만위안', delta: '+18.9% QoQ', dir: 'up', sp: [3820,4010,4260,4480,4750,4960,5120], money: true },
+          { label: '가동률', value: '81.0', unit: '%', delta: '+0.9pp', dir: 'up', sp: [79.2,79.6,80.1,80.4,80.7,80.9,81.0] },
+          { label: '대기 결재', value: 'P', unit: '건', delta: '긴급 U건', dir: 'warn', sp: [1,3,2,2,3,2,2] }
+        ],
+        monthly: { unit: '만위안', target: 1450, targetText: '1,450만', vals: [1180,1260,1420,1350,1480,1520,830], labels: ['1월','2월','3월','4월','5월','6월','7월'] },
+        meta: { report: '6월 월차 · 제출됨', reportOk: true, fields: [
+          { k: '법인장', v: '왕리췬' }, { k: '인원', v: '96명' }, { k: '통화', v: 'CNY' },
+          { k: '지분', v: '본사 100%' }, { k: '사업부', v: 'SSCF·SSCM·STCF' }, { k: '보고라인', v: '주간+월차' } ] } }
+    };
+  }
+
+  risksData() {
+    return [
+      { corp: 'jp', corpName: 'SSJM', sev: '높음', title: '일본MD 후계 엔지니어 채용 지연 — 핵심 연삭 공정이 1인에 의존', age: '14일 경과', owner: '대표이사' },
+      { corp: 'cn', corpName: 'SSCF', sev: '높음', title: '파피아오 발행 지연 3건 · 합계 ¥42만 — 세무 리스크', age: '6일 경과', owner: '왕리췬' },
+      { corp: 'kr', corpName: 'SEOAM', sev: '중간', title: 'A사 단가 인하 요구(-4%) — 연간계약 협상 진행 중', age: '9일 경과', owner: '영업팀장' },
+      { corp: 'cn', corpName: 'STCF', sev: '중간', title: '5축 MCT #2 스핀들 이상 진동 — 정비 견적 대기', age: '3일 경과', owner: '설비팀' },
+      { corp: 'kr', corpName: 'SEOAM', sev: '낮음', title: 'ISO 9001 갱신 심사 준비 (D-32)', age: 'D-32', owner: '품질팀' }
+    ];
+  }
+
+  approvalsData() {
+    return [
+      { id: 'a1', type: '지출품의', corp: 'cn', corpName: 'SSCM', title: 'CNC 절삭공구 일괄 발주', amount: '¥ 86,000', req: '왕리췬', date: '07-04', urgent: true },
+      { id: 'a2', type: '계약', corp: 'kr', corpName: 'SEOAM', title: 'B사 연간 단가계약 갱신 (오늘 마감)', amount: '₩ 12.4억', req: '김성훈', date: '07-03', urgent: true },
+      { id: 'a3', type: '인감사용', corp: 'jp', corpName: 'SSJM', title: '은행 차입 연장 서류 — 법인 인감', amount: '—', req: '다나카 유이', date: '07-03' },
+      { id: 'a4', type: '인사', corp: 'kr', corpName: 'SEOAM', title: '품질팀 경력직 채용 품의 (1명)', amount: '—', req: '박지영', date: '07-02' },
+      { id: 'a5', type: '지출품의', corp: 'jp', corpName: 'SSJM', title: '검사장비 정기 교정 외주', amount: '¥ 840,000', req: '사토 켄', date: '07-02' },
+      { id: 'a6', type: '규정', corp: 'all', corpName: '전사', title: '해외출장 규정 개정안 v3', amount: '—', req: '경영지원', date: '07-01' },
+      { id: 'a7', type: '지출품의', corp: 'kr', corpName: 'SEOAM', title: '고압세척기 수리 (라인 3)', amount: '₩ 380만', req: '이관우', date: '06-30' }
+    ];
+  }
+
+  todayData() {
+    return [
+      { time: '09:00', kind: '일정', title: '주간 전사 리스크 리뷰', corp: null },
+      { time: '10:30', kind: '검토', title: '일본법인 6월 월차보고 검토', corp: 'jp', corpName: 'SSJM' },
+      { time: '13:00', kind: '일정', title: '중국법인장 화상회의 — 파피아오 대응', corp: 'cn', corpName: 'SSCF' },
+      { time: '15:00', kind: '마감', title: 'B사 단가계약 결재 마감 D-DAY', corp: 'kr', corpName: 'SEOAM' },
+      { time: '—', kind: '알림', title: '6월 연결 재무 마감 완료 · 정기보고 2/3 법인 제출', corp: null }
+    ];
+  }
+
+  ia() {
+    return [
+      { label: '경영', mods: [
+        { id: 'strategy', name: '경영관리·전략', subs: [
+          { name: '프로젝트', desc: '전사·법인 프로젝트 단일 원장' }, { name: '의사결정 기록', desc: '결정·근거·영향 로그' },
+          { name: '목표 · KPI', desc: '전사→법인 목표 트리' }, { name: '전략 과제', desc: '중장기 과제 추적' } ] },
+        { id: 'governance', name: '거버넌스·법무', subs: [
+          { name: '인감관리', desc: '법인별 인감 사용 승인·대장' }, { name: '규정 · 컴플라이언스', desc: '규정 개정 이력·준수 점검' },
+          { name: '계약서고', desc: '계약 원본·갱신 알림' }, { name: '법인 감독', desc: '지분 · 이사회 · 보고라인' } ] },
+        { id: 'reporting', name: '보고·리포팅', subs: [
+          { name: '정기보고 (일/주/월)', desc: '법인 제출 → 본사 검토·승인' }, { name: '경영보고서', desc: '동일 데이터의 산출 문서' },
+          { name: '대표 · 이사회 자료', desc: '보고용 자료 아카이브' }, { name: '보고 템플릿', desc: '법인 공통 서식 관리' } ] } ] },
+      { label: '사업운영', mods: [
+        { id: 'sales', name: '영업·수주', subs: [
+          { name: '고객 · 거래처', desc: '법인 교차 고객 원장' }, { name: '수주 · 매출', desc: '수주잔고·매출 인식' }, { name: '견적 · 단가', desc: '단가 이력·승인' } ] },
+        { id: 'procure', name: '구매·조달', subs: [
+          { name: '협력사', desc: '협력사 평가·이력' }, { name: '발주 · 계약', desc: '발주 승인 연동' } ] },
+        { id: 'production', name: '생산·품질', subs: [
+          { name: '생산계획 · 실적', desc: '계획 대비 실적' }, { name: '공정관리', desc: '공정별 가동 현황' },
+          { name: '품질검사', desc: '수입·공정·출하 검사' }, { name: '불량 · 클레임', desc: '고객 클레임 추적' } ] },
+        { id: 'equipment', name: '설비·자산', subs: [
+          { name: '설비대장', desc: '법인별 설비 원장' }, { name: '정비 · 수리', desc: '예방정비·수리 이력' }, { name: '벤더관리', desc: '설비 벤더 연락·계약' } ] },
+        { id: 'logistics', name: '물류·재고', subs: [
+          { name: '재고관리', desc: '자재·재공·완제품' }, { name: '입출고', desc: '입출고 기록' }, { name: '출하 · 배송', desc: '납기 추적' } ] } ] },
+      { label: '지원', mods: [
+        { id: 'finance', name: '재무·회계', subs: [
+          { name: '자금 · 현금흐름', desc: '법인별 자금 현황' }, { name: '예산 · 정산', desc: '예산 대비 집행' },
+          { name: '세무 · 파피아오', desc: '중국 파피아오 관리 포함' }, { name: '리베이트 · 수수료', desc: '지급 승인 이력' }, { name: '재무 통제 · 감사', desc: '통제 항목 점검' } ] },
+        { id: 'hr', name: '인사·노무', subs: [
+          { name: '인사정보 · 조직도', desc: '3법인 통합 조직도' }, { name: '급여 · 근태', desc: '법인별 급여 현황' },
+          { name: '휴가관리', desc: '휴가 승인·잔여' }, { name: '노무 · 분쟁', desc: '노무 이슈 추적' } ] } ] },
+      { label: '공통', mods: [
+        { id: 'docs', name: '회의·문서', subs: [
+          { name: '회의록', desc: '회의록·후속 지시 연동' }, { name: '지시사항', desc: '대표 지시 → 이행 추적' }, { name: '문서고', desc: '전사 문서 저장소' } ] } ] },
+      { label: '시스템', gap: true, mods: [
+        { id: 'system', name: '시스템 관리', subs: [
+          { name: '사용자 · 권한', desc: '실무자 입력 페이지 권한의 기반' }, { name: '법인 · 조직 설정', desc: '신규 법인은 스위처에 추가' },
+          { name: '기준정보 (마스터)', desc: '고객·품목·계정 마스터' }, { name: '시스템 설정', desc: '알림·연동 설정' } ] } ] }
+    ];
+  }
+
+  // ── 헬퍼 ──────────────────────────────
+  spark(arr) {
+    const w = 72, h = 20, min = Math.min(...arr), max = Math.max(...arr), rng = (max - min) || 1;
+    return arr.map((v, i) => `${(i / (arr.length - 1) * w).toFixed(1)},${(h - (v - min) / rng * (h - 3) + 1).toFixed(1)}`).join(' ');
+  }
+  chip(bg, fg) {
+    return { flex: 'none', fontSize: '10.5px', fontWeight: 600, padding: '2px 8px', borderRadius: '4px', background: bg, color: fg, whiteSpace: 'nowrap' };
+  }
+  sevStyle(sev) {
+    if (sev === '높음') return this.chip('rgba(229,96,107,0.18)', '#e5606b');
+    if (sev === '중간') return this.chip('rgba(229,180,85,0.15)', '#e5b455');
+    return this.chip('rgba(255,255,255,0.07)', '#8b93a7');
+  }
+  typeStyle(type) {
+    const map = { '지출품의': ['rgba(90,167,232,0.15)', '#5aa7e8'], '계약': ['rgba(201,135,232,0.15)', '#c987e8'], '인감사용': ['rgba(229,96,107,0.15)', '#e5606b'], '인사': ['rgba(85,192,127,0.15)', '#55c07f'], '규정': ['rgba(229,180,85,0.15)', '#e5b455'] };
+    const c = map[type] || ['rgba(255,255,255,0.07)', '#8b93a7'];
+    return this.chip(c[0], c[1]);
+  }
+  decide(id, ok) {
+    const a = this.approvalsData().find(x => x.id === id);
+    this.setState(s => ({ removing: { ...s.removing, [id]: true }, toast: `「${a.title}」 ${ok ? '승인' : '반려'} 처리되었습니다` }));
+    this._rt = setTimeout(() => this.setState(s => ({ decisions: { ...s.decisions, [id]: ok ? '승인' : '반려' } })), 320);
+    clearTimeout(this._tt);
+    this._tt = setTimeout(() => this.setState({ toast: null }), 2600);
+  }
+
+  renderVals() {
+    const mask = this.props.maskAmounts ?? false;
+    const corp = this.state.corp ?? this.props.defaultCorp ?? 'all';
+    const page = this.state.page;
+    const CORPS = this.corps();
+    const view = CORPS[corp];
+    const decisions = this.state.decisions;
+    const inView = c => corp === 'all' || c === corp || c === 'all';
+
+    const allApprovals = this.approvalsData();
+    const pendingAll = allApprovals.filter(a => !decisions[a.id]);
+    const pendings = pendingAll.filter(a => inView(a.corp));
+    const urgentCount = pendings.filter(a => a.urgent).length;
+    const mAmt = a => mask && a !== '—' ? '••••' : a;
+
+    // 법인 스위처
+    const flip = this.state.flip;
+    const n = this.state.now;
+    const clock = n ? [n.getHours(), n.getMinutes(), n.getSeconds()].map(x => String(x).padStart(2, '0')).join(':') : '09:12:00';
+    const dashAnim = { animation: (flip ? 'fadeA' : 'fadeB') + ' .4s ease' };
+    const sparkStyle = { fill: 'none', stroke: '#3fd8c2', strokeWidth: 1.5, opacity: 0.85, strokeDasharray: 200, animation: (flip ? 'dashA' : 'dashB') + ' 1s ease forwards' };
+    const corpTabs = ['all', 'kr', 'jp', 'cn'].map(id => ({
+      label: CORPS[id].tab,
+      onClick: () => this.switchCorp(id),
+      style: { fontFamily: 'inherit', fontSize: '12.5px', fontWeight: id === corp ? 600 : 400, padding: '6px 14px', border: 'none', borderRadius: '6px', cursor: 'pointer', whiteSpace: 'nowrap', background: id === corp ? 'rgba(63,216,194,0.14)' : 'transparent', color: id === corp ? '#3fd8c2' : '#8b93a7', transition: 'all .15s' }
+    }));
+
+    // 사이드바
+    const itemStyle = act => ({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '7px 10px', margin: '1px 8px', borderRadius: '6px', fontSize: '13px', cursor: 'pointer', background: act ? 'rgba(63,216,194,0.1)' : 'transparent', color: act ? '#3fd8c2' : '#b9c0d0', fontWeight: act ? 600 : 400, transition: 'background .12s' });
+    const navGroups = [
+      { label: '홈', style: {}, items: [
+        { label: '경영 대시보드', onClick: () => this.setState({ page: 'dashboard' }), style: itemStyle(page === 'dashboard'), badge: null },
+        { label: '결재함', onClick: () => this.setState({ page: 'inbox' }), style: itemStyle(page === 'inbox'), badge: pendingAll.length || null } ] },
+      ...this.ia().map(g => ({
+        label: g.label,
+        style: g.gap ? { marginTop: '14px', borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '4px' } : {},
+        items: g.mods.map(m => ({ label: m.name, onClick: () => this.setState({ page: m.id }), style: itemStyle(page === m.id), badge: null }))
+      }))
+    ];
+
+    // KPI
+    const deltaStyle = dir => ({ fontSize: '11.5px', fontWeight: 600, fontFamily: "'IBM Plex Mono',monospace", color: dir === 'up' ? '#55c07f' : dir === 'down' ? '#e5606b' : '#e5b455' });
+    const kpis = view.kpis.map(k => ({
+      label: k.label,
+      value: k.value === 'P' ? String(pendings.length) : (mask && k.money ? '••••' : k.value),
+      unit: k.unit,
+      delta: k.delta.replace('U건', urgentCount + '건'),
+      deltaStyle: deltaStyle(k.dir),
+      spark: this.spark(k.sp),
+      sparkStyle
+    }));
+
+    // 법인별 비교
+    const cmpData = [
+      { id: 'kr', name: '한국법인', region: 'SEOAM KOREA', rev: 486, revText: '486억', opm: '12.8%', util: '86.1%', hc: '142', risk: 2, sev: '중간' },
+      { id: 'jp', name: '일본법인', region: 'SUZUKI SEIKI JAPAN', rev: 168, revText: '168억 환산', opm: '8.9%', util: '78.3%', hc: '58', risk: 1, sev: '높음' },
+      { id: 'cn', name: '중국법인', region: 'SUZUKI SEIKI · SUZUTOYO', rev: 94.6, revText: '94.6억 환산', opm: '10.2%', util: '81.0%', hc: '96', risk: 2, sev: '높음' }
+    ];
+    const maxRev = Math.max(...cmpData.map(c => c.rev));
+    const compareRows = cmpData.map(c => ({
+      name: c.name, region: c.region,
+      rev: mask ? '••••' : c.revText,
+      barStyle: { height: '100%', width: (c.rev / maxRev * 100).toFixed(1) + '%', background: 'linear-gradient(90deg,#2a8f81,#3fd8c2)', borderRadius: '4px', transition: 'width .5s ease' },
+      opm: c.opm, util: c.util, hc: c.hc,
+      risk: c.risk + '건', riskStyle: this.sevStyle(c.sev),
+      onClick: () => this.switchCorp(c.id)
+    }));
+
+    // 월별 추이
+    const mo = view.monthly;
+    const maxVal = Math.max(...mo.vals, mo.target);
+    const months = mo.vals.map((v, i) => {
+      const last = i === mo.vals.length - 1;
+      const hit = v >= mo.target;
+      return {
+        label: mo.labels[i],
+        valText: mask ? '••' : (v >= 100 ? Math.round(v).toLocaleString() : v),
+        barStyle: { width: '100%', maxWidth: '46px', height: Math.max(6, v / maxVal * 108) + 'px', borderRadius: '4px 4px 2px 2px', transition: 'height .5s ease, background .5s ease', background: last ? 'repeating-linear-gradient(45deg,rgba(139,147,167,0.55) 0 4px,rgba(139,147,167,0.25) 4px 8px)' : hit ? 'linear-gradient(180deg,#3fd8c2,#2a8f81)' : 'rgba(139,147,167,0.4)' }
+      };
+    });
+
+    // 리스크 · 오늘 · 보고
+    const risks = this.risksData().filter(r => inView(r.corp)).map(r => ({ ...r, corp: r.corpName, sevStyle: this.sevStyle(r.sev) }));
+    const kindStyle = k => this.chip(k === '마감' ? 'rgba(229,96,107,0.15)' : k === '알림' ? 'rgba(229,180,85,0.13)' : 'rgba(90,167,232,0.13)', k === '마감' ? '#e5606b' : k === '알림' ? '#e5b455' : '#5aa7e8');
+    const today = this.todayData().filter(e => !e.corp || inView(e.corp)).map(e => ({ ...e, corp: e.corpName, kindStyle: kindStyle(e.kind) }));
+    const repStyle = ok => this.chip(ok ? 'rgba(85,192,127,0.15)' : 'rgba(229,180,85,0.15)', ok ? '#55c07f' : '#e5b455');
+    const reports = [
+      { name: '한국법인 · SEOAM', status: '승인 완료', style: repStyle(true) },
+      { name: '일본법인 · SSJM', status: '검토 중', style: repStyle(false) },
+      { name: '중국법인 · SSCF/SSCM/STCF', status: '제출됨 · 검토 대기', style: repStyle(false) }
+    ].filter(r => corp === 'all' || r.name === { kr: '한국법인 · SEOAM', jp: '일본법인 · SSJM', cn: '중국법인 · SSCF/SSCM/STCF' }[corp]);
+
+    // 결재 위젯 + 결재함
+    const decorate = a => ({ ...a, corp: a.corpName, amount: mAmt(a.amount), typeStyle: this.typeStyle(a.type),
+      rowStyle: this.rowSt(a.id, '10px', '10px 4px'),
+      approve: () => this.decide(a.id, true), reject: () => this.decide(a.id, false) });
+    const pendRows = pendings.map(decorate);
+
+    const tab = this.state.inboxTab;
+    const mine = [
+      { id: 'm1', type: '계약', corpName: '전사', title: '그룹 감사법인 선임 (상신)', amount: '—', req: '대표이사', date: '07-02', status: '이사회 검토 중' },
+      { id: 'm2', type: '지출품의', corpName: 'SEOAM', title: '본사 사무동 보안설비 교체', amount: '₩ 2,400만', req: '대표이사', date: '06-28', status: '재무 검토 중' }
+    ];
+    const doneHist = [
+      { id: 'd1', type: '지출품의', corpName: 'SSCM', title: '야간조 수당 조정', amount: '¥ 32,000', req: '왕리췬', date: '06-27', status: '승인' },
+      { id: 'd2', type: '인감사용', corpName: 'SEOAM', title: '수출 신고 위임장 날인', amount: '—', req: '경영지원', date: '06-26', status: '승인' },
+      { id: 'd3', type: '지출품의', corpName: 'SSJM', title: '노후 냉각기 교체 견적', amount: '¥ 2,100,000', req: '사토 켄', date: '06-24', status: '반려' }
+    ];
+    const decided = allApprovals.filter(a => decisions[a.id]).map(a => ({ ...a, corpName: a.corpName, status: decisions[a.id] }));
+    let inboxRows;
+    if (tab === 'pending') inboxRows = pendingAll.map(decorate).map(a => ({ ...a, rowStyle: this.rowSt(a.id, '12px', '13px 0'), actionable: true, status: null }));
+    else if (tab === 'mine') inboxRows = mine.map(a => ({ ...a, corp: a.corpName, amount: mAmt(a.amount), typeStyle: this.typeStyle(a.type), rowStyle: this.rowSt(a.id, '12px', '13px 0'), actionable: false, statusStyle: this.chip('rgba(90,167,232,0.13)', '#5aa7e8') }));
+    else inboxRows = [...decided, ...doneHist].map(a => ({ ...a, corp: a.corpName, amount: mAmt(a.amount), typeStyle: this.typeStyle(a.type), rowStyle: this.rowSt(a.id, '12px', '13px 0'), actionable: false, statusStyle: a.status === '반려' ? this.chip('rgba(229,96,107,0.15)', '#e5606b') : this.chip('rgba(85,192,127,0.15)', '#55c07f') }));
+
+    const tabStyle = act => ({ fontFamily: 'inherit', fontSize: '12.5px', fontWeight: act ? 600 : 400, padding: '7px 16px', borderRadius: '7px', border: '1px solid ' + (act ? 'rgba(63,216,194,0.4)' : 'rgba(255,255,255,0.08)'), cursor: 'pointer', background: act ? 'rgba(63,216,194,0.1)' : '#11151f', color: act ? '#3fd8c2' : '#8b93a7' });
+    const inboxTabs = [
+      { id: 'pending', label: `대기 결재 ${pendingAll.length}` },
+      { id: 'mine', label: '내가 상신한 건' },
+      { id: 'done', label: '완료 · 이력' }
+    ].map(t => ({ label: t.label, onClick: () => this.setState({ inboxTab: t.id }), style: tabStyle(tab === t.id) }));
+
+    // 플레이스홀더 페이지
+    let phGroup = '', phTitle = '', phItems = [];
+    if (page !== 'dashboard' && page !== 'inbox') {
+      for (const g of this.ia()) {
+        const m = g.mods.find(m => m.id === page);
+        if (m) { phGroup = '기능 모듈 — ' + g.label; phTitle = m.name; phItems = m.subs; break; }
+      }
+    }
+
+    return {
+      navGroups, corpTabs,
+      isDashboard: page === 'dashboard', isInbox: page === 'inbox', isPlaceholder: !!phTitle,
+      viewTitle: view.title, viewSub: view.sub,
+      kpis,
+      showCompare: corp === 'all' && page === 'dashboard', compareRows,
+      showMeta: corp !== 'all' && !!view.meta,
+      metaFields: view.meta ? view.meta.fields : [],
+      metaReport: view.meta ? view.meta.report : '',
+      metaReportStyle: view.meta ? repStyle(view.meta.reportOk) : {},
+      months, monthlyUnit: '단위 ' + mo.unit, monthlyTarget: mask ? '••' : mo.targetText,
+      pendings: pendRows, pendingCount: pendings.length, hasPending: pendings.length > 0, noPending: pendings.length === 0,
+      goInbox: () => this.setState({ page: 'inbox' }),
+      risks, riskCount: risks.length, today, reports,
+      inboxTabs, inboxRows, inboxEmpty: inboxRows.length === 0,
+      phGroup, phTitle, phItems,
+      toast: this.state.toast,
+      clock, dashAnim
+    };
+  }
+}
+</script>
+</body>
+</html>
